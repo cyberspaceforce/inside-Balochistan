@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside Balochistan — Open-Source Research Dossier</title>
+  <meta name="description" content="Explore Balochistan's geography, districts and documented mineral resources on an interactive satellite map.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Saira+Stencil+One&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/theme-military.css">
+  <link rel="stylesheet" href="css/geoint.css">
+  <link rel="stylesheet" href="css/atlas.css">
+</head>
+<body>
+
+  <!-- ============ Top bar ============ -->
+  <header class="topbar">
+    <a class="brand" href="#explore" data-view-link="explore">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      </span>
+      <span class="brand__name">Inside <strong>Balochistan</strong></span>
+      <span class="brand__tag">OSINT dossier</span>
+    </a>
+
+    <div class="search" role="search">
+      <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search-input" type="search" placeholder="Search districts, sites, companies, installations…" autocomplete="off" aria-label="Search" aria-controls="search-results" aria-expanded="false">
+      <ul id="search-results" class="search__results" role="listbox" hidden></ul>
+    </div>
+
+    <nav class="tabs" aria-label="Views">
+      <a href="#explore" class="tabs__item" data-view-link="explore">Map</a>
+      <a href="#atlas" class="tabs__item" data-view-link="atlas">Atlas</a>
+      <a href="#districts" class="tabs__item" data-view-link="districts">Districts</a>
+      <a href="#dashboard" class="tabs__item" data-view-link="dashboard">Resources</a>
+      <a href="#research" class="tabs__item" data-view-link="research">Dossier</a>
+      <a href="#about" class="tabs__item" data-view-link="about">Method</a>
+    </nav>
+  </header>
+
+  <div class="notice" role="note">
+    <strong>Prototype.</strong>
+    <span class="notice__long">Map positions are approximate. Researched records cite secondary sources (desk review, Dec 2026); the rest are illustrative placeholders. Primary documents have not been inspected.</span>
+    <span class="notice__short">Desk research, not verified. See <a href="#about">Data &amp; Sources</a>.</span>
+  </div>
+
+  <!-- ============ Explore (map) view ============ -->
+  <main id="view-explore" class="view view--map" data-view="explore">
+    <div id="map" class="map" aria-label="Interactive map of Balochistan"></div>
+
+    <!-- Intro overlay -->
+    <section id="intro" class="intro">
+      <h1 class="intro__title">Inside Balochistan</h1>
+      <p class="intro__lede">Security, mining and human rights, mapped and sourced.</p>
+      <div class="intro__stats" id="intro-stats"></div>
+      <div class="intro__actions">
+        <button class="btn btn--primary" data-action="start">Open the map</button>
+        <a class="btn btn--ghost" href="#research" data-view-link="research">Read the dossier</a>
+      </div>
+    </section>
+
+    <!-- Left control rail -->
+    <aside class="rail" id="rail" aria-label="Map controls">
+      <div class="rail__section">
+        <h2 class="rail__title">Imagery</h2>
+        <div id="imagery-control"></div>
+      </div>
+
+      <div class="rail__section">
+        <h2 class="rail__title">Terrain</h2>
+        <div id="terrain-control"></div>
+      </div>
+
+      <div class="rail__section">
+        <h2 class="rail__title">Raster overlays</h2>
+        <div id="raster-overlays" class="toggles"></div>
+      </div>
+
+      <div class="rail__section">
+        <h2 class="rail__title">Layers</h2>
+        <div id="layer-toggles" class="toggles"></div>
+      </div>
+
+      <div class="rail__section">
+        <div class="rail__title-row">
+          <h2 class="rail__title">Minerals</h2>
+          <button class="link-btn" id="minerals-all">All</button>
+        </div>
+        <div id="mineral-filters" class="chips"></div>
+      </div>
+
+      <div class="rail__section">
+        <h2 class="rail__title">Source confidence</h2>
+        <div id="confidence-legend" class="legend"></div>
+      </div>
+
+      <div class="rail__section rail__section--status" id="boundary-status"></div>
+    </aside>
+
+    <button class="rail-toggle" id="rail-toggle" aria-controls="rail" aria-expanded="true" title="Toggle controls">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <!-- Right info panel -->
+    <aside class="panel" id="panel" aria-live="polite" hidden>
+      <button class="panel__close" id="panel-close" aria-label="Close panel">×</button>
+      <div id="panel-body" class="panel__body"></div>
+    </aside>
+
+    <div class="hud" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <!-- GEOINT toolbar -->
+    <div class="geo-toolbar" id="geo-toolbar" role="toolbar" aria-label="Map tools">
+      <button data-tool-btn="terrain" title="3D terrain (T)"><b>3D</b><span>Terrain</span></button>
+      <button data-tool="distance" title="Measure distance (D)"><b>⟷</b><span>Distance</span></button>
+      <button data-tool="area" title="Measure area (A)"><b>▱</b><span>Area</span></button>
+      <button data-tool="rings" title="Distance rings (R)"><b>◎</b><span>Rings</span></button>
+      <button data-tool-btn="compare" title="Swipe-compare imagery (C)"><b>◧</b><span>Compare</span></button>
+      <button data-tool-btn="export" title="Export annotated PNG (X)"><b>⤓</b><span>Export</span></button>
+      <button data-tool-btn="north" title="Reset north (N)"><b>N</b><span>North</span></button>
+      <button data-tool-btn="reset" title="Frame province (0)"><b>⌖</b><span>Frame</span></button>
+    </div>
+    <div class="tool-readout" id="tool-readout" hidden></div>
+    <div class="profile" id="profile" hidden></div>
+    <div class="geo-flash" id="geo-flash" hidden></div>
+    <div class="map-tip" id="map-tip" hidden></div>
+
+    <!-- HUD -->
+    <div class="geo-hud" id="geo-hud" aria-label="Cursor position">
+      <div class="gh-cell"><i>LAT</i><span data-k="lat">—</span></div>
+      <div class="gh-cell"><i>LON</i><span data-k="lng">—</span></div>
+      <div class="gh-cell gh-wide gh-click" title="Click to copy"><i>MGRS</i><span data-k="mgrs">—</span></div>
+      <div class="gh-cell gh-wide gh-hide-md"><i>DMS</i><span data-k="dms">—</span></div>
+      <div class="gh-cell"><i>ELEV</i><span data-k="elev">3D off</span></div>
+      <div class="gh-cell"><i>ZOOM</i><span data-k="zoom">—</span></div>
+      <div class="gh-cell"><i>HDG</i><span data-k="hdg">000°</span></div>
+      <div class="gh-cell"><i>TILT</i><span data-k="tilt">0°</span></div>
+      <div class="gh-cell gh-hide-md"><i>UTC</i><span data-k="utc">—</span></div>
+      <div class="gh-cell gh-src gh-hide-md"><i>SRC</i><span data-k="src">—</span></div>
+    </div>
+  </main>
+
+  <!-- ============ Districts view ============ -->
+  <!-- ============ Conflict & rights atlas ============ -->
+  <main id="view-atlas" class="view view--atlas" data-view="atlas" hidden>
+    <aside class="atlas__controls" id="atlas-controls" aria-label="Atlas controls"></aside>
+    <div class="atlas__map">
+      <div id="atlas-map" class="map" aria-label="Research map of recorded incidents by district"></div>
+      <div class="atlas__legend" id="atlas-legend"></div>
+      <div class="map-tip" id="atlas-tip" hidden></div>
+    </div>
+    <section class="atlas__panel" id="atlas-panel" aria-label="Selection summary"></section>
+  </main>
+
+  <main id="view-districts" class="view view--page" data-view="districts" hidden>
+    <div class="page">
+      <header class="page__head">
+        <p class="eyebrow">District explorer</p>
+        <h1>Districts of Balochistan</h1>
+        <p class="page__lede">Pick a district to open it on the map. Headquarters coordinates are approximate, and census figures appear only once they are integrated from Pakistan Bureau of Statistics tables.</p>
+        <div class="page__filters">
+          <input id="district-filter" type="search" class="input" placeholder="Filter districts…" aria-label="Filter districts">
+          <select id="division-filter" class="input" aria-label="Filter by division"></select>
+        </div>
+      </header>
+      <div id="district-grid" class="card-grid"></div>
+    </div>
+  </main>
+
+  <!-- ============ Dashboard view ============ -->
+  <main id="view-dashboard" class="view view--page" data-view="dashboard" hidden>
+    <div class="page">
+      <header class="page__head">
+        <p class="eyebrow">Resource transparency</p>
+        <h1>Mineral resources dashboard</h1>
+        <p class="page__lede">These charts count the records in this dataset. They are <strong>not</strong> measures of production, reserves or revenue. Production, royalty and investment panels stay empty until verified sources are integrated.</p>
+      </header>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="dash-grid">
+        <section class="card">
+          <h2 class="card__title">Records by mineral category</h2>
+          <div class="chart-box"><canvas id="chart-minerals"></canvas></div>
+        </section>
+        <section class="card">
+          <h2 class="card__title">Records by district</h2>
+          <div class="chart-box"><canvas id="chart-districts"></canvas></div>
+        </section>
+        <section class="card">
+          <h2 class="card__title">Records by source confidence</h2>
+          <div class="chart-box"><canvas id="chart-confidence"></canvas></div>
+        </section>
+        <section class="card">
+          <h2 class="card__title">Records by reported status</h2>
+          <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        </section>
+        <section class="card card--wide">
+          <h2 class="card__title">Production, royalties &amp; investment</h2>
+          <div class="empty">
+            <p><strong>No verified figures integrated yet.</strong></p>
+            <p>This panel stays empty on purpose. Candidate sources to integrate: the Pakistan Bureau of Statistics mineral production tables, the Balochistan Mines &amp; Minerals Development Department, and company annual reports for listed operators.</p>
+          </div>
+        </section>
+        <section class="card card--wide">
+          <h2 class="card__title">All records</h2>
+          <div class="table-wrap"><table class="table" id="site-table"></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Research view ============ -->
+  <main id="view-research" class="view view--page" data-view="research" hidden>
+    <div class="page" id="research-body"></div>
+  </main>
+
+  <!-- ============ About / sources view ============ -->
+  <main id="view-about" class="view view--page" data-view="about" hidden>
+    <div class="page page--narrow" id="about-body"></div>
+  </main>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/mgrs@2.1.0/dist/mgrs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Data (plain JS so the prototype runs from file:// without a server) -->
+  <script src="js/data/confidence.js"></script>
+  <script src="js/data/minerals.js"></script>
+  <script src="js/data/districts.js"></script>
+  <script src="js/data/sites.js"></script>
+  <script src="js/data/sources.js"></script>
+  <script src="js/data/actors.js"></script>
+  <script src="js/data/siteResearch.js"></script>
+  <script src="js/data/installations.js"></script>
+  <script src="js/data/timeline.js"></script>
+  <script src="js/data/debates.js"></script>
+  <script src="js/data/conflict.js"></script>
+  <script src="js/data/atlas.js"></script>
+  <script src="js/data/atlasEvents.js"></script>
+  <script src="js/data/atlasResearch.js"></script>
+  <script src="js/data/facts.js"></script>
+
+  <!-- Core -->
+  <script src="js/core/store.js"></script>
+  <script src="js/core/util.js"></script>
+
+  <!-- Map -->
+  <script src="js/map/providers.js"></script>
+  <script src="js/map/boundaries.js"></script>
+  <script src="js/map/mapView.js"></script>
+  <script src="js/map/geoint.js"></script>
+
+  <!-- UI -->
+  <script src="js/ui/panel.js"></script>
+  <script src="js/ui/search.js"></script>
+  <script src="js/ui/controls.js"></script>
+  <script src="js/ui/districts.js"></script>
+  <script src="js/ui/dashboard.js"></script>
+  <script src="js/ui/research.js"></script>
+  <script src="js/ui/atlas.js"></script>
+  <script src="js/ui/about.js"></script>
+  <script src="js/ui/router.js"></script>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

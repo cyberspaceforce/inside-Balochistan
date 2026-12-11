@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Military / field-dossier theme. Loaded last and overrides tokens and components.
+   Look: olive drab, signal amber, stencil headings, mono labels, grid, HUD corners.
+   ========================================================================== */
+:root {
+  --bg-0: #0a0c08;
+  --bg-1: #10130d;
+  --bg-2: #171b12;
+  --bg-3: #222819;
+  --glass: rgba(14, 17, 11, 0.88);
+  --line: rgba(196, 204, 160, 0.12);
+  --line-strong: rgba(196, 204, 160, 0.26);
+
+  --text-0: #e9e6d2;
+  --text-1: #c2c0a8;
+  --text-2: #8d8f76;
+  --text-3: #5f6350;
+
+  --accent: #d4a23a;          /* signal amber */
+  --accent-strong: #f0bd4f;
+  --accent-soft: rgba(212, 162, 58, 0.14);
+  --olive: #6b7a3a;
+  --alert: #d9534f;
+
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Saira Condensed", "IBM Plex Sans", sans-serif;
+  --font-stencil: "Saira Stencil One", "Saira Condensed", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 4px;
+}
+
+/* Grid paper on the document background */
+body {
+  background-color: var(--bg-0);
+  background-image:
+    linear-gradient(rgba(196, 204, 160, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196, 204, 160, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: rgba(10, 12, 8, 0.94);
+  border-bottom: 1px solid var(--olive);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.brand__name {
+  font-family: var(--font-stencil);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.brand__name strong { color: var(--accent); font-weight: 400; }
+.brand__tag {
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--olive);
+  border: 1px solid var(--olive);
+  padding: 3px 6px;
+  margin-left: 4px;
+}
+.brand__mark { color: var(--accent); }
+
+.tabs__item {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.tabs__item.is-active { background: transparent; color: var(--accent-strong); border-bottom-color: var(--accent); }
+
+.search input { border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; }
+.search input::placeholder { text-transform: uppercase; letter-spacing: 0.08em; }
+
+.notice {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  background: repeating-linear-gradient(-45deg, rgba(212, 162, 58, 0.08) 0 10px, rgba(212, 162, 58, 0.03) 10px 20px);
+  border-bottom-color: rgba(212, 162, 58, 0.35);
+}
+.notice strong { text-transform: uppercase; letter-spacing: 0.12em; }
+
+/* ---------- Headings ---------- */
+.page__head h1, .prose h1, .intro__title {
+  font-family: var(--font-stencil);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.r-section > h2, .prose h2, .p-title, .district-card h3, .debate h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.eyebrow, .intro__eyebrow, .rail__title, .p-eyebrow, .p-section h3, .card__title, .open-q-title, .table th, .stat__label, .kpi .stat__label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.eyebrow::before, .intro__eyebrow::before { content: "// "; color: var(--olive); }
+.card__title { color: var(--accent); font-size: 11px; }
+
+/* ---------- Bracketed frames (HUD corners) ---------- */
+.rail, .panel, .card, .kpi, .rail-toggle {
+  border-radius: var(--radius-lg);
+  border-color: var(--line-strong);
+}
+.rail, .panel, .card, .kpi {
+  border-radius: var(--radius-lg);
+  border-color: var(--line-strong);
+  position: relative;
+}
+.rail, .panel { position: absolute; }
+.rail::before, .panel::before, .card::before, .kpi::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / 12px 2px,
+    linear-gradient(var(--accent), var(--accent)) top left / 2px 12px,
+    linear-gradient(var(--accent), var(--accent)) top right / 12px 2px,
+    linear-gradient(var(--accent), var(--accent)) top right / 2px 12px,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 12px 2px,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 2px 12px,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 12px 2px,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 2px 12px;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
+.card { background: rgba(16, 19, 13, 0.92); }
+.district-card:hover { transform: none; border-color: var(--accent); }
+
+/* ---------- Buttons, chips, badges ---------- */
+.btn {
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.btn--primary { background: var(--accent); color: #14110a; }
+.btn--ghost { border-color: var(--olive); background: rgba(107, 122, 58, 0.08); }
+.chip, .actor-chip, .tag, .badge { border-radius: 2px; font-family: var(--font-mono); letter-spacing: 0.02em; }
+.badge { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; }
+.segmented, .segmented button { border-radius: 2px; }
+.segmented button { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
+.toggle input { border-radius: 2px; }
+.toggle input::after { border-radius: 1px; }
+.input { border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; }
+
+/* ---------- Panel content ---------- */
+.fields { border-radius: 2px; }
+.field dt { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 2px; }
+.callout { border-radius: 2px; border-left: 3px solid var(--accent); font-family: var(--font-mono); }
+.policy  { border-radius: 2px; border-left: 3px solid var(--alert); font-family: var(--font-mono); }
+.src-list li, .mini-list button, .position { border-radius: 2px; }
+.position strong { font-family: var(--font-mono); }
+
+/* ---------- Intro ---------- */
+.intro {
+  background:
+    radial-gradient(ellipse at 25% 50%, rgba(10, 12, 8, 0.55), rgba(10, 12, 8, 0.94) 72%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 4px);
+}
+.intro__title { font-size: clamp(44px, 7vw, 92px); max-width: 14ch; color: var(--text-0); }
+.intro__title::after { content: ""; display: block; width: 120px; height: 4px; margin-top: 18px; background: var(--accent); }
+.intro__lede { font-size: 17px; }
+.stat__value { font-family: var(--font-display); font-weight: 700; color: var(--accent-strong); }
+
+/* ---------- Map HUD ---------- */
+.hud { position: absolute; inset: 14px; pointer-events: none; z-index: 450; }
+.hud span { position: absolute; width: 26px; height: 26px; border-color: rgba(212, 162, 58, 0.55); border-style: solid; }
+.hud span:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.hud span:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.hud span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.hud span:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.map::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none; z-index: 440;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px);
+}
+.coords { border-radius: 2px; color: var(--accent-strong); border-color: var(--olive); }
+.coords::before { content: "◎ "; color: var(--olive); }
+.district-label { font-family: var(--font-mono); letter-spacing: 0.12em; }
+.leaflet-tooltip.site-tip { border-radius: 2px; font-family: var(--font-mono); }
+.leaflet-control-zoom a { border-radius: 0 !important; }
+
+/* ---------- Incident markers (diamonds) ---------- */
+.inc-marker {
+  width: 13px; height: 13px; margin: 1.5px;
+  transform: rotate(45deg);
+  background: var(--c);
+  border: 2px solid #0a0c08;
+  box-shadow: 0 0 0 1px var(--c), 0 0 10px var(--c);
+  transition: transform .2s var(--ease);
+}
+.leaflet-marker-icon:hover .inc-marker { transform: rotate(45deg) scale(1.3); }
+
+/* ---------- Count bars (disappearance counts) ---------- */
+.count-bars { display: grid; gap: var(--s-4); }
+.count-row { display: grid; grid-template-columns: 230px 1fr 80px; gap: 6px var(--s-4); align-items: center; }
+.count-label strong { display: block; font-size: var(--fs-sm); }
+.count-label span { font: 11px var(--font-mono); color: var(--text-2); }
+.count-track { height: 16px; background: var(--bg-3); position: relative; }
+.count-track span { position: absolute; inset: 0 auto 0 0; }
+.count-value { font: 600 20px var(--font-display); text-align: right; color: var(--text-0); }
+.count-note { grid-column: 2 / -1; font-size: 12px; color: var(--text-2); }
+
+@media (max-width: 860px) {
+  .brand__tag { display: none; }
+  .count-row { grid-template-columns: 1fr 70px; }
+  .count-track { grid-column: 1 / -1; grid-row: 2; }
+  .count-note { grid-column: 1 / -1; }
+  .hud { display: none; }
+}
+.intro .stat__label { max-width: 28ch; font-size: 10px; }

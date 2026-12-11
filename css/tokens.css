@@ -1,0 +1,64 @@
+/* Design tokens — single source of truth for colour, type and spacing. */
+:root {
+  /* Surfaces (dark, map-first) */
+  --bg-0: #07090c;
+  --bg-1: #0d1117;
+  --bg-2: #141a22;
+  --bg-3: #1c2430;
+  --glass: rgba(13, 17, 23, 0.82);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Text */
+  --text-0: #f2f4f7;
+  --text-1: #c3cad5;
+  --text-2: #8a94a6;
+  --text-3: #5d6778;
+
+  /* Accent: desert sand / ochre */
+  --accent: #e0a458;
+  --accent-strong: #f2b86b;
+  --accent-soft: rgba(224, 164, 88, 0.14);
+
+  /* Confidence scale */
+  --c-verified: #3fb68b;
+  --c-government: #4f8cff;
+  --c-company: #a77bff;
+  --c-independent: #2bb3c0;
+  --c-unverified: #e0a458;
+  --c-unavailable: #6b7280;
+
+  /* Type */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", var(--font-ui);
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-2xl: 34px;
+  --fs-hero: clamp(38px, 6vw, 72px);
+
+  /* Spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --topbar-h: 60px;
+  --notice-h: 34px;
+  --rail-w: 280px;
+  --panel-w: 400px;
+}
