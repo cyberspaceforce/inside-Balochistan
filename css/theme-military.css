@@ -63,7 +63,7 @@ body {
   padding: 3px 6px;
   margin-left: 4px;
 }
-.brand__mark { color: var(--accent); }
+.brand__mark { color: var(--accent); width: 30px; height: 30px; flex: none; }
 
 .tabs__item {
   font-family: var(--font-display);
@@ -224,3 +224,22 @@ body {
   .hud { display: none; }
 }
 .intro .stat__label { max-width: 28ch; font-size: 10px; }
+
+/* ---------- GitHub link (end of nav) ---------- */
+.tabs { align-items: center; }
+.tabs__gh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  padding-left: 10px;
+  box-sizing: content-box;
+  border-left: 1px solid var(--line-strong);
+  color: var(--text-1);
+  transition: color 0.15s var(--ease);
+}
+.tabs__gh svg { width: 20px; height: 20px; }
+.tabs__gh:hover, .tabs__gh:focus-visible { color: var(--accent-strong); }
