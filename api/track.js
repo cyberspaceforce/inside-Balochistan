@@ -29,9 +29,17 @@ async function rpc(fn, body) {
   const headers = { apikey: key, "Content-Type": "application/json" };
   // Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys don't.
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-  const base = process.env.SUPABASE_URL.replace(/\/+$/, "");
+  // Accept the project URL with or without a trailing /rest/v1/ (both are commonly copied).
+  const base = process.env.SUPABASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
   const r = await fetch(`${base}/rest/v1/rpc/${fn}`, { method: "POST", headers, body: JSON.stringify(body || {}) });
-  if (!r.ok) throw new Error(`Supabase ${fn} failed: ${r.status} ${await r.text()}`);
+  if (!r.ok) {
+    const text = await r.text();
+    let code = null;
+    try { code = JSON.parse(text).code || null; } catch { /* not JSON */ }
+    const err = new Error(`Supabase ${fn} failed: ${r.status} ${text}`);
+    err.detail = { step: fn, status: r.status, code };
+    throw err;
+  }
   return r.json();
 }
 
@@ -83,6 +91,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json(stats);
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: "Could not record visit." });
+    // Status and error code only (no message or keys), so a misconfiguration is visible.
+    return res.status(500).json({ error: "Could not record visit.", detail: err.detail || { message: String(err.message).slice(0, 120) } });
   }
 };
