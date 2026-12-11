@@ -225,21 +225,55 @@ body {
 }
 .intro .stat__label { max-width: 28ch; font-size: 10px; }
 
-/* ---------- GitHub link (end of nav) ---------- */
+/* ---------- GitHub star button (end of nav) ---------- */
 .tabs { align-items: center; }
-.tabs__gh {
+.gh-star {
+  display: inline-flex;
+  align-items: stretch;
+  flex: none;
+  margin-left: 10px;
+  border: 1px solid var(--line-strong);
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-1);
+  text-decoration: none;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.gh-star__btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; }
+.gh-star__btn svg { width: 14px; height: 14px; }
+.gh-star__count {
+  display: inline-flex; align-items: center;
+  padding: 5px 8px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--accent-strong);
+}
+.gh-star__count[hidden] { display: none; }
+.gh-star:hover, .gh-star:focus-visible { border-color: var(--accent); color: var(--accent-strong); }
+
+/* ---------- Visit counter (top bar) ---------- */
+.visits {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
   flex: none;
-  width: 32px;
-  height: 32px;
-  margin-left: 6px;
-  padding-left: 10px;
-  box-sizing: content-box;
-  border-left: 1px solid var(--line-strong);
-  color: var(--text-1);
-  transition: color 0.15s var(--ease);
+  margin-left: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  white-space: nowrap;
 }
-.tabs__gh svg { width: 20px; height: 20px; }
-.tabs__gh:hover, .tabs__gh:focus-visible { color: var(--accent-strong); }
+.visits[hidden] { display: none; }
+.visits__n { color: var(--accent-strong); }
+.visits__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #3fb68b;
+  box-shadow: 0 0 6px #3fb68b;
+  animation: visits-pulse 2.4s ease-in-out infinite;
+}
+@keyframes visits-pulse { 50% { opacity: 0.35; } }
+@media (max-width: 720px) { .visits__label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .visits__dot { animation: none; } }

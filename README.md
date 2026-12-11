@@ -170,3 +170,18 @@ Each site record has these fields:
 2. Integrate the PBS 2023 census district tables.
 3. Add a newer district boundary file covering the recent splits.
 4. Add a backend/API when the dataset outgrows static files.
+
+## Visit tracking (Supabase + Vercel)
+
+Each browser session records one visit through `api/track.js`, a Vercel function. The function adds the visitor's country, region and city from Vercel's geo headers and writes the visit to Supabase. The total is shown in the top bar. Raw IPs are never stored, only a salted hash.
+
+Setup:
+
+1. In Supabase, open **SQL Editor**, paste `supabase/schema.sql` and run it.
+2. In Vercel, open **Project → Settings → Environment Variables** and add:
+   - `SUPABASE_URL`: the Supabase project URL (`https://<ref>.supabase.co`)
+   - `SUPABASE_SECRET_KEY`: the Supabase secret key (`sb_secret_…`, or the legacy `service_role` key). Server-only; never put it in front-end code.
+   - `IP_HASH_SALT` (optional): any random string
+3. Redeploy.
+
+The counter stays hidden when the API isn't available (opening the file locally, or `npx serve`). To test locally, use `vercel dev`.

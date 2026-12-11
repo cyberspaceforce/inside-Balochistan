@@ -43,6 +43,8 @@ IB.app = (function () {
     IB.store.on("select", dismissIntro);
 
     IB.router.init();
+    IB.analytics.init();
+    IB.ghStars.init();
   }
 
   return { init, dismissIntro };
